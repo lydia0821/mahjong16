@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>台灣 16 張麻將 - 4人安全連線版</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+<!-- 手機直立提示遮罩 -->
+<div id="rotate-notice">
+<div class="rotate-box">
+<p>📱 請將手機橫放以獲得最佳打牌視野</p>
+<button id="dismiss-rotate">仍要直式遊玩</button>
+</div>
+</div>
+<!-- 大廳與房間設定畫面 -->
+<div id="lobby-overlay" class="lobby-overlay">
+<div class="lobby-card">
+<h1 class="lobby-title">🀄 台灣 16 張麻將</h1>
+<p class="lobby-sub">免伺服器・點對點加密連線・旅行四人小玩</p>
+<div id="lobby-step-select" class="lobby-section">
+<label class="input-label" for="player-name-input">你的玩家暱稱</label>
+<input id="player-name-input" type="text" maxlength="10" placeholder="例如：lydia" class="text-input">
+<div class="lobby-btn-group">
+<button id="btn-create-room" class="btn primary full-btn">🏠 建立 4 人連線房間（當房主）</button>
+</div>
+<div class="divider"><span>或輸入房號加入朋友的房間</span></div>
+<div class="join-row">
+<input id="room-code-input" type="text" maxlength="8" placeholder="輸入 6 碼房號" class="text-input code-input">
+<button id="btn-join-room" class="btn action pong">加入房間</button>
+</div>
+<div class="divider"><span>單人離線測試</span></div>
+<button id="btn-solo-mode" class="btn secondary full-btn">🤖 單人跟電腦 AI 練習</button>
+</div>
+<!-- 等待其他玩家加入的房間畫面 -->
+<div id="lobby-step-waiting" class="lobby-section hidden">
+<div class="room-badge-box">
+<span class="room-label">房間號碼</span>
+<strong id="display-room-code" class="room-code-text">------</strong>
+<button id="btn-copy-invite" class="btn primary small-btn">📋 複製邀請訊息</button>
+</div>
+<p id="waiting-status" class="waiting-hint">等待旅伴加入中（需滿 4 人開局）...</p>
+<ul id="seat-list" class="seat-list"></ul>
+<div class="lobby-btn-group">
+<button id="btn-start-multi" class="btn primary full-btn hidden" disabled>4 人已到齊，開始發牌！</button>
+<button id="btn-leave-room" class="btn action pass full-btn">離開房間</button>
+</div>
+</div>
+<p id="lobby-error" class="lobby-error"></p>
+</div>
+</div>
+<!-- 頂部狀態列 -->
+<header class="top-bar">
+<div class="info-group">
+<span id="wind-info">東風東局</span>
+<span id="deck-count">剩餘牌山：80 張</span>
+<span id="room-tag" class="room-tag hidden">房號: ------</span>
+</div>
+<div class="controls-group">
+<button id="btn-new-game" class="btn primary">開新局</button>
+<button id="btn-back-lobby" class="btn secondary">大廳</button>
+</div>
+</header>
+<!-- 主牌桌區域 -->
+<main class="table-area">
+<!-- 對家 -->
+<section class="player-zone opponent-top">
+<div class="player-tag"><span id="top-name">對家</span> <span id="top-flower" class="flower-badge">花: 0</span></div>
+<div id="top-melds" class="opp-melds"></div>
+<div id="top-hand" class="hidden-hand"></div>
+</section>
+<!-- 中間層：上家 + 海底出牌區 + 下家 -->
+<div class="middle-row">
+<section class="player-zone opponent-left">
+<div class="player-tag"><span id="left-name">上家</span><br><span id="left-flower" class="flower-badge">花: 0</span></div>
+<div id="left-hand" class="hidden-hand vertical"></div>
+</section>
+<!-- 中央海底區 -->
+<section class="river-zone">
+<div id="status-banner" class="status-banner">歡迎來到台灣 16 張麻將</div>
+<div id="chi-options-bar" class="chi-options-bar hidden"></div>
+<div id="discard-river" class="discard-river"></div>
+</section>
+<section class="player-zone opponent-right">
+<div class="player-tag"><span id="right-name">下家</span><br><span id="right-flower" class="flower-badge">花: 0</span></div>
+<div id="right-hand" class="hidden-hand vertical"></div>
+</section>
+</div>
+<!-- 自己 -->
+<section class="player-zone self-zone">
+<div class="self-header">
+<div class="player-tag self-tag">
+<span id="self-name">你（莊家）</span> <span id="self-flower" class="flower-badge">花: 0</span>
+</div>
+<!-- 動作按鈕區（包含胡、槓、碰、吃、過、出牌） -->
+<div id="action-bar" class="action-bar">
+<button id="btn-hu" class="btn action hu hidden">胡牌！</button>
+<button id="btn-kong" class="btn action kong hidden">槓</button>
+<button id="btn-pong" class="btn action pong hidden">碰</button>
+<button id="btn-chi" class="btn action chi hidden">吃</button>
+<button id="btn-pass" class="btn action pass hidden">過</button>
+<button id="btn-discard" class="btn action discard" disabled>打出選取牌</button>
+</div>
+</div>
+<!-- 己方花牌與吃碰槓區 -->
+<div id="self-melds" class="melds-row"></div>
+<!-- 己方手牌區 -->
+<div id="self-hand" class="self-hand"></div>
+</section>
+</main>
+<script src="engine.js"></script>
+</body>
+</html>
