@@ -93,9 +93,14 @@ class TaiwanMahjong16App {
      conn.on("data", (data) => this.handleHostReceiveData(conn, data));
      conn.on("close", () => this.handleClientDisconnect(conn));
    });
-   this.peer.on("error", (err) => {
+     this.peer.on("error", (err) => {
      clearTimeout(timeoutTimer);
-     this.setLobbyError(`❌ 建立失敗（錯誤代碼：${err.type}），請重新點擊一次按鈕試試。`);
+     if (err.type === "network" || err.type === "disconnected") {
+       this.setLobbyError("⚠️ 網路短暫波動，正在自動重新連線...");
+       if (this.peer && !this.peer.destroyed) this.peer.reconnect();
+     } else {
+       this.setLobbyError(`❌ 建立失敗（錯誤代碼：${err.type}），請重新點擊一次按鈕試試。`);
+     }
    });
  }
  joinMultiRoom() {
@@ -953,7 +958,7 @@ getChiCombinations(hand, tile) {
    });
  }
  checkOrientation() {
-   document.getElementById("rotate-notice").classList.add("active");
+   document.getElementById("rotate-notice").classList.remove("active");
  }
 }
 window.addEventListener("DOMContentLoaded", () => {
